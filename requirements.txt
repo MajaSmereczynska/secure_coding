@@ -3,6 +3,7 @@ fastapi
 uvicorn
 requests
 pytest
+httpx2
 pyjwt
 pydantic
 python-multipart
