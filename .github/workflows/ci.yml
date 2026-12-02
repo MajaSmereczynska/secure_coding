@@ -17,4 +17,7 @@ jobs:
       # friendly greeting on PRs
       - name: Greet PR author
         if: github.event_name == 'pull_request'
-        run: echo "Thanks for the PR: ${{ github.event.pull_request.title }}"
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          echo "Thanks for the PR: $PR_TITLE"
