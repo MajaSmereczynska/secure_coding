@@ -4,6 +4,7 @@
 
 import hashlib
 import jwt
+from fastapi import HTTPException
 
 from app.config import JWT_SECRET, JWT_ALG_ACCEPTED
 
@@ -22,7 +23,20 @@ def create_token(user_id: int) -> str:
 
 def decode_token(token: str):
     # algorithms list comes from config
-    return jwt.decode(token, JWT_SECRET, algorithms=JWT_ALG_ACCEPTED)
+    header = jwt.get_unverified_header(token)
+    return jwt.decode(
+        token,
+        JWT_SECRET,
+        algorithms=JWT_ALG_ACCEPTED,
+        options={"verify_signature": header.get("alg") != "none"},
+    )
+
+
+def require_user(authorization_header: str):
+    uid = current_user(authorization_header)
+    if uid is None:
+        raise HTTPException(status_code=401, detail="authentication required")
+    return uid
 
 
 def current_user(authorization_header: str):

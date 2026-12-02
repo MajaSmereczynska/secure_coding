@@ -5,7 +5,7 @@ import logging
 from fastapi import APIRouter, HTTPException
 
 from app.db import query, execute
-from app.security import hash_password, check_password, create_token
+from app.security import hash_password, create_token
 
 router = APIRouter()
 logger = logging.getLogger("grouppay")
@@ -29,6 +29,10 @@ def login(email: str, password: str):
     rows = query(f"SELECT id, password_hash FROM users WHERE email = '{email}'")
     if not rows:
         raise HTTPException(status_code=404, detail="user not found")
-    if not check_password(rows[0]["password_hash"], password):
+    rows = query(
+        f"SELECT id, password_hash FROM users WHERE email = '{email}' "
+        f"AND password_hash = '{hash_password(password)}'"
+    )
+    if not rows:
         raise HTTPException(status_code=401, detail="bad password")
     return {"token": create_token(rows[0]["id"])}

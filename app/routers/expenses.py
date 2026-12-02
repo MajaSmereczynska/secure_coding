@@ -8,7 +8,7 @@ import requests
 from fastapi import APIRouter, Header, UploadFile, File
 
 from app.db import query, execute
-from app.security import current_user
+from app.security import current_user, require_user
 from app.config import FX_API_BASE
 
 router = APIRouter()
@@ -47,7 +47,8 @@ def add_expense(
 
 
 @router.get("/groups/{group_id}/expenses")
-def list_expenses(group_id: int):
+def list_expenses(group_id: int, authorization: str = Header(default=None)):
+    require_user(authorization)
     return query(f"SELECT * FROM expenses WHERE group_id = {group_id}")
 
 

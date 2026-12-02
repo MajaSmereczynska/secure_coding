@@ -1,4 +1,5 @@
-# secure_coding
+# GroupPay
+
 A shared-expense API (mini-Splitwise) used throughout the Secure Coding course.
 Do **not** deploy this app anywhere public: the code is not complete, 
 and it contains intentional flaws that we will be fixing during the course.

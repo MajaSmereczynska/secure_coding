@@ -5,7 +5,7 @@
 
 import os
 import pickle
-from fastapi import APIRouter, Header
+from fastapi import APIRouter, Body, Header
 from fastapi.responses import Response
 
 from app.db import query
@@ -15,7 +15,7 @@ router = APIRouter()
 
 
 @router.post("/reports/import")
-def import_report(data: bytes, authorization: str = Header(default=None)):
+def import_report(data: bytes = Body(...), authorization: str = Header(default=None)):
     """Import a serialized expense report produced by the desktop export tool."""
     current_user(authorization)
     report = pickle.loads(data)

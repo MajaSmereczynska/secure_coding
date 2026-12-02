@@ -4,7 +4,7 @@
 from fastapi import APIRouter, Header
 
 from app.db import query, execute
-from app.security import current_user
+from app.security import current_user, require_user
 
 router = APIRouter()
 
@@ -13,7 +13,7 @@ router = APIRouter()
 def create_group(name: str, authorization: str = Header(default=None)):
     uid = current_user(authorization)
     execute(f"INSERT INTO groups(name) VALUES ('{name}')")
-    gid = query("SELECT last_insert_rowid() AS id")[0]["id"]
+    gid = query("SELECT max(id) AS id FROM groups")[0]["id"]
     if uid is not None:
         execute(f"INSERT INTO memberships(group_id, user_id, role) VALUES ({gid}, {uid}, 'owner')")
     return {"group_id": gid}
@@ -26,6 +26,7 @@ def list_groups():
 
 
 @router.get("/groups/{group_id}")
-def get_group(group_id: int):
+def get_group(group_id: int, authorization: str = Header(default=None)):
+    require_user(authorization)
     rows = query(f"SELECT id, name FROM groups WHERE id = {group_id}")
     return rows[0] if rows else {}
