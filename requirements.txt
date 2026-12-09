@@ -6,5 +6,7 @@ pytest
 pyjwt
 pydantic
 python-multipart
-
+ruff
+yamllint
 httpx
+yamllint

@@ -4,3 +4,14 @@ pythonpath = ["."]
 markers = [
     "security: security regression tests",
 ]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI uses these in argument defaults by design (File(), Form(), etc.),
+# so they are not the B008 "mutable call in default" problem.
+extend-immutable-calls = [
+    "fastapi.File",
+    "fastapi.Form",
+    "fastapi.Query",
+    "fastapi.Header",
+    "fastapi.Depends",
+]
