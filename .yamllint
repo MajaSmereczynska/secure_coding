@@ -1,0 +1,21 @@
+---
+# yamllint config tuned for GitHub Actions workflows.
+# Real syntax errors still fail; only noisy style defaults are relaxed.
+extends: default
+
+ignore: |
+  .venv/
+
+rules:
+  # 'on:' in a workflow is the trigger key, not the boolean true.
+  truthy:
+    check-keys: false
+  # GitHub workflows have no leading '---'.
+  document-start: disable
+  # SHA-pinned action lines are long by nature.
+  line-length:
+    max: 120
+  # Allow a single space before inline comments (e.g. '@sha # v4.2.2').
+  comments:
+    min-spaces-from-content: 1
+  comments-indentation: disable

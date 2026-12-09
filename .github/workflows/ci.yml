@@ -1,20 +1,43 @@
 # .github/workflows/ci.yml
-# Intentionally naive — Lecture 5/6 labs will harden this file as they learn.
+# CI for GroupPay: run the tests, then static checks (lint) only if tests pass.
 name: ci
 
 on: [push, pull_request]
+
+# Least privilege: the workflow only needs to read the repository contents.
+permissions:
+  contents: read
 
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      # Actions pinned to a full commit SHA (not a moving tag) so a retagged
+      # release cannot silently change what runs.
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
         with:
-          python-version: "3.x"
+          python-version: "3.12"
       - run: pip install -r requirements.txt
       - run: pytest
-      # friendly greeting on PRs
+      # Decision: the PR greeting is KEPT. The untrusted PR title is passed
+      # through env: and quoted as data, never interpolated into the run:
+      # script, so it cannot be used for command injection.
       - name: Greet PR author
         if: github.event_name == 'pull_request'
-        run: echo "Thanks for the PR: ${{ github.event.pull_request.title }}"
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          printf 'Thanks for the PR: %s\n' "$PR_TITLE"
+
+  lint:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: actions/setup-python@0b93645e9fea7318ecaed2b359559ac225c90a2b # v5.3.0
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: ruff check .
+      - run: yamllint .
